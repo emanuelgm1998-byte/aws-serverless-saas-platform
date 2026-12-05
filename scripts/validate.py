@@ -1,0 +1,53 @@
+"""Validate architecture assets using only the Python standard library."""
+from pathlib import Path
+import json
+import re
+import sys
+import xml.etree.ElementTree as ET
+
+ROOT = Path(__file__).resolve().parents[1]
+
+def validate():
+    errors = []
+    checked = 0
+    for path in sorted(ROOT.rglob('*')):
+        if not path.is_file() or any(part in {'.git', 'dist', '.venv', '__pycache__'} for part in path.relative_to(ROOT).parts):
+            continue
+        checked += 1
+        try:
+            if path.suffix == '.json':
+                json.loads(path.read_text(encoding='utf-8'))
+            if path.suffix == '.svg':
+                ET.parse(path)
+            if path.suffix == '.md':
+                content = path.read_text(encoding='utf-8')
+                links = re.findall(r'\]\(([^)]+)\)', content)
+                links += re.findall(r'(?:src|href)="([^"]+)"', content)
+                for link in links:
+                    if link.startswith(('https://', 'http://', '#', 'mailto:')):
+                        continue
+                    target = (path.parent / link.split('#')[0]).resolve()
+                    if not target.is_relative_to(ROOT.resolve()) or not target.exists():
+                        errors.append(f'{path.relative_to(ROOT)}: missing or external local link {link}')
+        except (ValueError, ET.ParseError) as exc:
+            errors.append(f'{path.relative_to(ROOT)}: {exc}')
+    catalog = json.loads((ROOT / 'architecture/diagrams/source.json').read_text(encoding='utf-8'))
+    if len(catalog) != 14:
+        errors.append('Expected fourteen architecture diagrams')
+    for name, diagram in catalog.items():
+        for extension in ('svg', 'mmd'):
+            if not (ROOT / f'architecture/diagrams/{name}.{extension}').is_file():
+                errors.append(f'Missing diagram {name}.{extension}')
+        for start, end, _ in diagram['edges']:
+            if not (0 <= start < len(diagram['nodes']) and 0 <= end < len(diagram['nodes'])):
+                errors.append(f'Invalid edge in {name}')
+    forbidden = list(ROOT.glob('.github/workflows/*.y*ml'))
+    if forbidden:
+        errors.append('Architecture edition should not introduce remote workflows')
+    for error in errors:
+        print(error, file=sys.stderr)
+    print(json.dumps({'files_checked': checked, 'diagrams': len(catalog), 'errors': len(errors)}))
+    return 1 if errors else 0
+
+if __name__ == '__main__':
+    raise SystemExit(validate())

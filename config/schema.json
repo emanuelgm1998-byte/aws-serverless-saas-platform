@@ -1,0 +1,154 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Architecture configuration contract",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "product",
+    "profile",
+    "mode",
+    "region",
+    "environment",
+    "tenancy_model",
+    "tenant_isolation",
+    "authorization_enabled",
+    "api_type",
+    "memory_mb",
+    "timeout_seconds",
+    "reserved_concurrency",
+    "public_registration",
+    "mfa",
+    "events_enabled",
+    "waf_enabled",
+    "point_in_time_recovery",
+    "log_retention_days",
+    "deployment_enabled"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "product": {
+      "const": "aws-serverless-saas-platform"
+    },
+    "profile": {
+      "enum": [
+        "starter",
+        "professional",
+        "enterprise"
+      ]
+    },
+    "mode": {
+      "enum": [
+        "development",
+        "deployment"
+      ]
+    },
+    "region": {
+      "type": "string",
+      "pattern": "^[a-z]{2}-[a-z]+-[0-9]+$"
+    },
+    "environment": {
+      "enum": [
+        "development",
+        "staging",
+        "production"
+      ]
+    },
+    "tenancy_model": {
+      "const": "pool"
+    },
+    "tenant_isolation": {
+      "const": true
+    },
+    "authorization_enabled": {
+      "const": true
+    },
+    "api_type": {
+      "const": "http"
+    },
+    "memory_mb": {
+      "type": "integer",
+      "minimum": 128,
+      "maximum": 10240
+    },
+    "timeout_seconds": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 30
+    },
+    "reserved_concurrency": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000
+    },
+    "public_registration": {
+      "type": "boolean"
+    },
+    "mfa": {
+      "enum": [
+        "OFF",
+        "OPTIONAL",
+        "ON"
+      ]
+    },
+    "events_enabled": {
+      "type": "boolean"
+    },
+    "waf_enabled": {
+      "type": "boolean"
+    },
+    "point_in_time_recovery": {
+      "type": "boolean"
+    },
+    "log_retention_days": {
+      "enum": [
+        7,
+        14,
+        30,
+        60,
+        90,
+        180,
+        365
+      ]
+    },
+    "deployment_enabled": {
+      "type": "boolean"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "mode": {
+            "const": "development"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "deployment_enabled": {
+            "const": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "profile": {
+            "const": "starter"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "events_enabled": {
+            "const": false
+          }
+        }
+      }
+    }
+  ]
+}

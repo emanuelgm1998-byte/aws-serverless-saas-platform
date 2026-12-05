@@ -1,0 +1,12 @@
+flowchart TB
+  n0["Verify package SHA-256"]
+  n1["Workspace-local dependencies"]
+  n2["Select commercial profile"]
+  n3["Validate YAML + schema"]
+  n4["Generate Terraform inputs"]
+  n5["Run tests and build"]
+  n0 -->|"Clean extraction"| n1
+  n1 -->|"Pinned versions"| n2
+  n2 -->|"Secure defaults"| n3
+  n3 -->|"Deterministic generation"| n4
+  n4 -->|"Evidence report"| n5

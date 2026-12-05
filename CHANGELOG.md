@@ -1,0 +1,11 @@
+# Changelog
+
+## Architecture V3 — 2026-12-05
+
+- Published the fourth AWS Architecture Series specification.
+- Added fourteen original architecture diagrams with editable sources.
+- Defined tenant isolation, event reliability and five-stack contracts.
+- Matched the navy, gold and griffin identity of the existing portfolio.
+- Added bilingual README, local architecture validation and deterministic packaging.
+
+Target commercial product version is 1.0.0. Implementation readiness is tracked independently.

@@ -1,0 +1,11 @@
+flowchart TB
+  n0["GitHub repository + environment"]
+  n1["Scoped OIDC trust"]
+  n2["Separate plan / deploy roles"]
+  n3["API execution role"]
+  n4["Worker execution role"]
+  n5["Resource policies + KMS"]
+  n0 -->|"Exact aud and sub"| n1
+  n1 -->|"Temporary session"| n2
+  n3 -->|"Scoped data access"| n5
+  n4 -->|"Queue + job access"| n5

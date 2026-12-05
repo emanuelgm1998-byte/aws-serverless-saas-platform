@@ -1,0 +1,12 @@
+flowchart TB
+  n0["00 Bootstrap"]
+  n1["01 Foundation"]
+  n2["02 Identity and Data"]
+  n3["03 Application"]
+  n4["04 Edge and Delivery"]
+  n5["Cognito callback finalization"]
+  n0 -->|"Backend contract"| n1
+  n1 -->|"Shared security"| n2
+  n2 -->|"Pool + table identifiers"| n3
+  n3 -->|"API origin"| n4
+  n4 -->|"Resolved public URL"| n5

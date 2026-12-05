@@ -1,0 +1,12 @@
+flowchart TB
+  n0["HTTP API + JWT"]
+  n1["API Lambda adapter"]
+  n2["Tenant authorization service"]
+  n3["Business operations"]
+  n4["DynamoDB repository"]
+  n5["Outbox publisher"]
+  n0 -->|"Authorized request"| n1
+  n1 -->|"Verified identity"| n2
+  n2 -->|"Tenant context"| n3
+  n3 -->|"Conditional writes"| n4
+  n4 -->|"Durable outbox record"| n5

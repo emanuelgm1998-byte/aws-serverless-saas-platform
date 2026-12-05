@@ -1,0 +1,12 @@
+flowchart TB
+  n0["Browser / Vite"]
+  n1["Loopback API server"]
+  n2["Local-only identity adapter"]
+  n3["Shared business services"]
+  n4["Local data repository"]
+  n5["Local event runner"]
+  n0 -->|"Local API requests"| n1
+  n2 -->|"Test identities"| n1
+  n1 -->|"Authorized operations"| n3
+  n3 -->|"Persistent test data"| n4
+  n4 -->|"Deterministic jobs"| n5

@@ -1,0 +1,12 @@
+flowchart TB
+  n0["Configuration + source hash"]
+  n1["Build and local security gates"]
+  n2["Account / region verification"]
+  n3["Saved plan + digest review"]
+  n4["Explicit plan approval"]
+  n5["Apply + publish + health"]
+  n0 -->|"Deterministic inputs"| n1
+  n1 -->|"Future buyer session"| n2
+  n2 -->|"Per-stack plan"| n3
+  n3 -->|"Review exact artifact"| n4
+  n4 -->|"Same plan and configuration"| n5

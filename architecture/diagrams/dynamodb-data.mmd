@@ -1,0 +1,12 @@
+flowchart TB
+  n0["User membership directory"]
+  n1["Tenant metadata"]
+  n2["Tenant membership items"]
+  n3["Tenant resources"]
+  n4["Jobs + idempotency"]
+  n5["Transactional outbox"]
+  n0 -->|"Membership lookup"| n2
+  n1 -->|"Active lifecycle"| n2
+  n2 -->|"Authorize access"| n3
+  n3 -->|"Create job"| n4
+  n4 -->|"Atomic job + event"| n5

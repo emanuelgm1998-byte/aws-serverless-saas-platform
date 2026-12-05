@@ -1,0 +1,12 @@
+flowchart TB
+  n0["Browser public client"]
+  n1["Cognito authorization endpoint"]
+  n2["Authorization code + state"]
+  n3["PKCE token exchange"]
+  n4["Access token"]
+  n5["API Gateway JWT authorizer"]
+  n0 -->|"PKCE S256 + state"| n1
+  n1 -->|"Exact callback URI"| n2
+  n2 -->|"Validate state"| n3
+  n3 -->|"Code verifier"| n4
+  n4 -->|"Bearer token + required scope"| n5

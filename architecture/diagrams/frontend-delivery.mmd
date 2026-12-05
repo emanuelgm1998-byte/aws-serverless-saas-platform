@@ -1,0 +1,12 @@
+flowchart TB
+  n0["Browser HTTPS"]
+  n1["CloudFront + optional WAF"]
+  n2["S3 REST origin + OAC"]
+  n3["SPA route rewrite"]
+  n4["HTTP API origin"]
+  n5["Public runtime configuration"]
+  n0 -->|"TLS"| n1
+  n1 -->|"Static content"| n2
+  n1 -->|"Navigation only"| n3
+  n1 -->|"/api and /api/*"| n4
+  n2 -->|"Versioned config release"| n5

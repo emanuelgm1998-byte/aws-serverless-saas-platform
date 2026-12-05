@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0.0",
+  "product": "aws-serverless-saas-platform",
+  "profile": "starter",
+  "mode": "development",
+  "region": "us-east-1",
+  "environment": "development",
+  "tenancy_model": "pool",
+  "tenant_isolation": true,
+  "authorization_enabled": true,
+  "api_type": "http",
+  "memory_mb": 512,
+  "timeout_seconds": 30,
+  "reserved_concurrency": 10,
+  "public_registration": false,
+  "mfa": "OPTIONAL",
+  "events_enabled": false,
+  "waf_enabled": false,
+  "point_in_time_recovery": false,
+  "log_retention_days": 30,
+  "deployment_enabled": false
+}

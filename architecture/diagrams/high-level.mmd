@@ -1,0 +1,12 @@
+flowchart TB
+  n0["Users and browser"]
+  n1["CloudFront · global"]
+  n2["Private S3 · regional"]
+  n3["HTTP API · regional"]
+  n4["Lambda + tenant authorization"]
+  n5["DynamoDB · regional"]
+  n0 -->|"HTTPS"| n1
+  n1 -->|"OAC"| n2
+  n1 -->|"/api/* · caching disabled"| n3
+  n3 -->|"Verified JWT claims"| n4
+  n4 -->|"Tenant-scoped operations"| n5

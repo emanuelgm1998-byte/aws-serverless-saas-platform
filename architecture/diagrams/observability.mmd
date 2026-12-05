@@ -1,0 +1,11 @@
+flowchart TB
+  n0["API access logs"]
+  n1["Lambda structured logs"]
+  n2["DynamoDB service metrics"]
+  n3["Queue age + DLQ metrics"]
+  n4["CloudWatch alarms"]
+  n5["Budget notifications"]
+  n0 -->|"Latency and errors"| n4
+  n1 -->|"Errors and throttles"| n4
+  n2 -->|"Capacity and throttles"| n4
+  n3 -->|"Backlog and failures"| n4

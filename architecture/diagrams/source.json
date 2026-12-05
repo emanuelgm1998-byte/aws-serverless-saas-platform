@@ -1,0 +1,533 @@
+{
+  "high-level": {
+    "title": "High-Level AWS Architecture",
+    "nodes": [
+      "Users and browser",
+      "CloudFront \u00b7 global",
+      "Private S3 \u00b7 regional",
+      "HTTP API \u00b7 regional",
+      "Lambda + tenant authorization",
+      "DynamoDB \u00b7 regional"
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        "HTTPS"
+      ],
+      [
+        1,
+        2,
+        "OAC"
+      ],
+      [
+        1,
+        3,
+        "/api/* \u00b7 caching disabled"
+      ],
+      [
+        3,
+        4,
+        "Verified JWT claims"
+      ],
+      [
+        4,
+        5,
+        "Tenant-scoped operations"
+      ]
+    ],
+    "note": "Cognito issues access tokens through a separate identity flow. Professional and Enterprise add EventBridge, SQS and workers. WAF at the edge is optional. Direct API origins require their own controls."
+  },
+  "serverless-application": {
+    "title": "Serverless Application Architecture",
+    "nodes": [
+      "HTTP API + JWT",
+      "API Lambda adapter",
+      "Tenant authorization service",
+      "Business operations",
+      "DynamoDB repository",
+      "Outbox publisher"
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        "Authorized request"
+      ],
+      [
+        1,
+        2,
+        "Verified identity"
+      ],
+      [
+        2,
+        3,
+        "Tenant context"
+      ],
+      [
+        3,
+        4,
+        "Conditional writes"
+      ],
+      [
+        4,
+        5,
+        "Durable outbox record"
+      ]
+    ],
+    "note": "Application code and AWS adapters have distinct responsibilities. Proposed outbox delivery is enabled with the asynchronous profiles."
+  },
+  "multi-tenant-isolation": {
+    "title": "Multi-Tenant Isolation Architecture",
+    "nodes": [
+      "Verified subject",
+      "Tenant selector from request",
+      "Membership + tenant status",
+      "Authorized tenant context",
+      "Tenant A partition",
+      "Tenant B partition"
+    ],
+    "edges": [
+      [
+        0,
+        2,
+        "Identity"
+      ],
+      [
+        1,
+        2,
+        "Untrusted selector"
+      ],
+      [
+        2,
+        3,
+        "Membership and permission"
+      ],
+      [
+        3,
+        4,
+        "Authorized keys only"
+      ]
+    ],
+    "note": "Tenant B is outside Tenant A access. Enforce the same boundary on CRUD, pagination, administrative actions and background jobs. Pool shares infrastructure."
+  },
+  "cognito-authentication": {
+    "title": "Cognito Authentication Flow",
+    "nodes": [
+      "Browser public client",
+      "Cognito authorization endpoint",
+      "Authorization code + state",
+      "PKCE token exchange",
+      "Access token",
+      "API Gateway JWT authorizer"
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        "PKCE S256 + state"
+      ],
+      [
+        1,
+        2,
+        "Exact callback URI"
+      ],
+      [
+        2,
+        3,
+        "Validate state"
+      ],
+      [
+        3,
+        4,
+        "Code verifier"
+      ],
+      [
+        4,
+        5,
+        "Bearer token + required scope"
+      ]
+    ],
+    "note": "The public app client has no client secret. Backend verifies token_use and tenant authorization. Token storage and refresh require implementation and security testing."
+  },
+  "authorization": {
+    "title": "Tenant Authorization Flow",
+    "nodes": [
+      "Gateway verified claims",
+      "Validate access token claims",
+      "Load membership",
+      "Check active tenant + role",
+      "Build resource key",
+      "Perform authorized operation"
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        "sub / iss / exp / client"
+      ],
+      [
+        1,
+        2,
+        "Server-controlled identity"
+      ],
+      [
+        2,
+        3,
+        "Authoritative read"
+      ],
+      [
+        3,
+        4,
+        "Permission granted"
+      ],
+      [
+        4,
+        5,
+        "Conditional transaction"
+      ]
+    ],
+    "note": "Deny by default. Prevent last-admin removal and race conditions with transactional checks. Platform administrators manage lifecycle through separate operations."
+  },
+  "dynamodb-data": {
+    "title": "DynamoDB Data Architecture",
+    "nodes": [
+      "User membership directory",
+      "Tenant metadata",
+      "Tenant membership items",
+      "Tenant resources",
+      "Jobs + idempotency",
+      "Transactional outbox"
+    ],
+    "edges": [
+      [
+        0,
+        2,
+        "Membership lookup"
+      ],
+      [
+        1,
+        2,
+        "Active lifecycle"
+      ],
+      [
+        2,
+        3,
+        "Authorize access"
+      ],
+      [
+        3,
+        4,
+        "Create job"
+      ],
+      [
+        4,
+        5,
+        "Atomic job + event"
+      ]
+    ],
+    "note": "PK prefixes include tenant identity for tenant-owned items. User-directory keys support discovery only. Authorization reads the canonical membership. Define bounded pages and optimistic versions."
+  },
+  "event-driven": {
+    "title": "Event-Driven Architecture",
+    "nodes": [
+      "DynamoDB outbox",
+      "Publisher Lambda",
+      "EventBridge bus + rule",
+      "SQS work queue",
+      "Worker Lambda",
+      "SQS processing DLQ"
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        "DynamoDB Streams"
+      ],
+      [
+        1,
+        2,
+        "Retry publication"
+      ],
+      [
+        2,
+        3,
+        "Filtered event"
+      ],
+      [
+        3,
+        4,
+        "Event source mapping"
+      ],
+      [
+        3,
+        5,
+        "Redrive after max receives"
+      ]
+    ],
+    "note": "Separate EventBridge target DLQ captures delivery failures. Worker validates event schema and tenant/job ownership, then commits idempotent results. Outbox reconciliation must recover beyond stream retention."
+  },
+  "frontend-delivery": {
+    "title": "Frontend Delivery Architecture",
+    "nodes": [
+      "Browser HTTPS",
+      "CloudFront + optional WAF",
+      "S3 REST origin + OAC",
+      "SPA route rewrite",
+      "HTTP API origin",
+      "Public runtime configuration"
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        "TLS"
+      ],
+      [
+        1,
+        2,
+        "Static content"
+      ],
+      [
+        1,
+        3,
+        "Navigation only"
+      ],
+      [
+        1,
+        4,
+        "/api and /api/*"
+      ],
+      [
+        2,
+        5,
+        "Versioned config release"
+      ]
+    ],
+    "note": "Use private S3 and Block Public Access. Preserve API errors. Forward Authorization. Disable API caching. ACM viewer certificate is in us-east-1."
+  },
+  "iam-security": {
+    "title": "IAM and Security Architecture",
+    "nodes": [
+      "GitHub repository + environment",
+      "Scoped OIDC trust",
+      "Separate plan / deploy roles",
+      "API execution role",
+      "Worker execution role",
+      "Resource policies + KMS"
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        "Exact aud and sub"
+      ],
+      [
+        1,
+        2,
+        "Temporary session"
+      ],
+      [
+        3,
+        5,
+        "Scoped data access"
+      ],
+      [
+        4,
+        5,
+        "Queue + job access"
+      ]
+    ],
+    "note": "Build jobs require no AWS role. Cloud delivery requires explicit buyer activation and approval tied to a saved plan. Shared execution roles still require tenant authorization in application code."
+  },
+  "terraform-stacks": {
+    "title": "Terraform Stack Architecture",
+    "nodes": [
+      "00 Bootstrap",
+      "01 Foundation",
+      "02 Identity and Data",
+      "03 Application",
+      "04 Edge and Delivery",
+      "Cognito callback finalization"
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        "Backend contract"
+      ],
+      [
+        1,
+        2,
+        "Shared security"
+      ],
+      [
+        2,
+        3,
+        "Pool + table identifiers"
+      ],
+      [
+        3,
+        4,
+        "API origin"
+      ],
+      [
+        4,
+        5,
+        "Resolved public URL"
+      ]
+    ],
+    "note": "Five separately owned states. Finalization updates Identity/Data with an explicit callback contract when using a generated CloudFront hostname. Existing domain configuration avoids that late URL discovery."
+  },
+  "deployment": {
+    "title": "Deployment Orchestration",
+    "nodes": [
+      "Configuration + source hash",
+      "Build and local security gates",
+      "Account / region verification",
+      "Saved plan + digest review",
+      "Explicit plan approval",
+      "Apply + publish + health"
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        "Deterministic inputs"
+      ],
+      [
+        1,
+        2,
+        "Future buyer session"
+      ],
+      [
+        2,
+        3,
+        "Per-stack plan"
+      ],
+      [
+        3,
+        4,
+        "Review exact artifact"
+      ],
+      [
+        4,
+        5,
+        "Same plan and configuration"
+      ]
+    ],
+    "note": "Future deployment design. Development Mode blocks cloud execution. Plan or configuration changes invalidate approval. Resume uses verified checkpoints and current state."
+  },
+  "observability": {
+    "title": "Observability Architecture",
+    "nodes": [
+      "API access logs",
+      "Lambda structured logs",
+      "DynamoDB service metrics",
+      "Queue age + DLQ metrics",
+      "CloudWatch alarms",
+      "Budget notifications"
+    ],
+    "edges": [
+      [
+        0,
+        4,
+        "Latency and errors"
+      ],
+      [
+        1,
+        4,
+        "Errors and throttles"
+      ],
+      [
+        2,
+        4,
+        "Capacity and throttles"
+      ],
+      [
+        3,
+        4,
+        "Backlog and failures"
+      ]
+    ],
+    "note": "Correlation IDs connect operations. Exclude tokens and personal payloads from logs. Bound metric cardinality. Budgets deliver cost notifications with delay. Per-tenant usage controls belong in the application."
+  },
+  "local-development": {
+    "title": "Local Development Architecture",
+    "nodes": [
+      "Browser / Vite",
+      "Loopback API server",
+      "Local-only identity adapter",
+      "Shared business services",
+      "Local data repository",
+      "Local event runner"
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        "Local API requests"
+      ],
+      [
+        2,
+        1,
+        "Test identities"
+      ],
+      [
+        1,
+        3,
+        "Authorized operations"
+      ],
+      [
+        3,
+        4,
+        "Persistent test data"
+      ],
+      [
+        4,
+        5,
+        "Deterministic jobs"
+      ]
+    ],
+    "note": "Planned sandbox. Local identity code must be excluded from Lambda artifacts. Test cloud adapters separately with provider mocks and fake SDK clients. Local behavior requires executable acceptance tests."
+  },
+  "installation": {
+    "title": "Product Installation Flow",
+    "nodes": [
+      "Verify package SHA-256",
+      "Workspace-local dependencies",
+      "Select commercial profile",
+      "Validate YAML + schema",
+      "Generate Terraform inputs",
+      "Run tests and build"
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        "Clean extraction"
+      ],
+      [
+        1,
+        2,
+        "Pinned versions"
+      ],
+      [
+        2,
+        3,
+        "Secure defaults"
+      ],
+      [
+        3,
+        4,
+        "Deterministic generation"
+      ],
+      [
+        4,
+        5,
+        "Evidence report"
+      ]
+    ],
+    "note": "Full installation flow is the target product contract. This architecture edition provides diagrams, contracts and local documentation validation. Complete product engineering remains tracked separately."
+  }
+}

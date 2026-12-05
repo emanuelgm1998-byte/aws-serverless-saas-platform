@@ -1,0 +1,12 @@
+flowchart TB
+  n0["Gateway verified claims"]
+  n1["Validate access token claims"]
+  n2["Load membership"]
+  n3["Check active tenant + role"]
+  n4["Build resource key"]
+  n5["Perform authorized operation"]
+  n0 -->|"sub / iss / exp / client"| n1
+  n1 -->|"Server-controlled identity"| n2
+  n2 -->|"Authoritative read"| n3
+  n3 -->|"Permission granted"| n4
+  n4 -->|"Conditional transaction"| n5

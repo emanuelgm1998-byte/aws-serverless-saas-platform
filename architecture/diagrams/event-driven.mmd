@@ -1,0 +1,12 @@
+flowchart TB
+  n0["DynamoDB outbox"]
+  n1["Publisher Lambda"]
+  n2["EventBridge bus + rule"]
+  n3["SQS work queue"]
+  n4["Worker Lambda"]
+  n5["SQS processing DLQ"]
+  n0 -->|"DynamoDB Streams"| n1
+  n1 -->|"Retry publication"| n2
+  n2 -->|"Filtered event"| n3
+  n3 -->|"Event source mapping"| n4
+  n3 -->|"Redrive after max receives"| n5

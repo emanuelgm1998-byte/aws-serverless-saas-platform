@@ -1,0 +1,11 @@
+flowchart TB
+  n0["Verified subject"]
+  n1["Tenant selector from request"]
+  n2["Membership + tenant status"]
+  n3["Authorized tenant context"]
+  n4["Tenant A partition"]
+  n5["Tenant B partition"]
+  n0 -->|"Identity"| n2
+  n1 -->|"Untrusted selector"| n2
+  n2 -->|"Membership and permission"| n3
+  n3 -->|"Authorized keys only"| n4
