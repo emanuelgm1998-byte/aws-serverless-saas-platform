@@ -1,138 +1,92 @@
-![AWS Serverless SaaS Platform, AWS Architecture Series 04/07, with a gold griffin](assets/banner.png)
+![AWS Serverless SaaS Platform, Architecture Series 04/07, with a gold griffin](assets/banner.png)
 
 # AWS Serverless SaaS Platform
 
 **Build Without Servers. Scale With Demand.**
 
-AWS Architecture Series 04/07 · Architecture V3 · Target product version 1.0.0 · [Español](README.es.md)
+Target version 1.0.0 · Architecture V3 · Series 04/07 · [Español](README.es.md)
 
-A serverless SaaS architecture for teams building authenticated APIs, tenant workspaces and asynchronous jobs in their own AWS account. The design combines private frontend delivery, Cognito identity, application-enforced tenant isolation and independently managed Terraform stacks.
+A serverless SaaS architecture for authenticated APIs, tenant workspaces and background jobs in the buyer's AWS account. The design brings together private frontend delivery, Cognito identity and tenant-scoped data access. Five stack contracts separate shared infrastructure, persistent identity and data, application services and edge delivery.
 
-[Architecture](architecture/ARCHITECTURE.md) · [14 diagrams](architecture/diagrams/README.md) · [Stack contracts](docs/STACK-CONTRACTS.md) · [Validation](VALIDATION.md)
+This release contains the architecture specification, editable diagrams, configuration contracts and local validation tools. Terraform resources, the reference application and the product CLI remain pending implementation. [Delivery status](IMPLEMENTATION-STATUS.md)
 
 ## Business use
 
-Startups and SaaS teams repeatedly assemble authentication, data access, frontend delivery and background processing. A shared architecture gives the team a consistent tenant boundary and lets platform operators review security, resource ownership and cost choices before deployment.
-
-The target product gives buyers a configurable infrastructure foundation and a replaceable reference application. Its source and contracts make design decisions inspectable by customers, architects and recruiters.
+SaaS teams often assemble authentication, tenant permissions, data storage and background processing separately. Platform owners can use this design to establish a common access boundary, review resource ownership and define recovery procedures before building the application. The buyer retains control of the AWS account, environment, data and costs.
 
 ## Architecture
 
-![Proposed AWS serverless architecture](architecture/diagrams/high-level.png)
+![High-level AWS architecture with private frontend delivery, authenticated API and tenant-scoped data](architecture/diagrams/high-level.png)
 
-CloudFront serves React assets from private S3 through Origin Access Control. API Gateway authenticates requests before Lambda resolves tenant authorization and accesses DynamoDB. Professional and Enterprise add durable event publication, EventBridge routing, SQS buffering and idempotent workers. Cognito participates in the identity flow independently of API traffic routing.
+CloudFront serves the frontend from private S3 through Origin Access Control and routes API requests to API Gateway. Cognito issues access tokens through a separate identity flow. Lambda verifies tenant membership, role and resource ownership before accessing DynamoDB. The event-enabled profiles add EventBridge, SQS, workers and dead-letter queues.
 
-The browser, identity provider, application authorization layer, data plane and operator delivery plane have explicit trust boundaries. [Architecture decisions](ARCHITECTURE-DECISIONS.md) · [Threat model](architecture/threat-model/README.md)
+[14 architecture diagrams](architecture/diagrams/README.md) · [Architecture decisions](ARCHITECTURE-DECISIONS.md) · [Threat model](architecture/threat-model/README.md)
 
-## Multi-tenant architecture
+## Capabilities
 
-The Pool model shares managed resources and requires a canonical membership check for every operation. A request's tenant selector is validated against the authenticated subject. Role and resource ownership checks apply to data, administrators, pagination and asynchronous jobs. Platform administrators handle lifecycle through separate operations.
+The architecture specifies the following controls and application responsibilities.
 
-![Tenant isolation](architecture/diagrams/multi-tenant-isolation.svg)
+- **Private delivery.** S3 Block Public Access, CloudFront OAC, HTTPS, security headers and optional custom domains. SPA routing preserves API errors, and authenticated API caching is disabled.
+- **Identity and tenant isolation.** Cognito Authorization Code with PKCE, verified access tokens and backend-owned memberships. Pool tenants share infrastructure, with permission and resource ownership checks on every operation.
+- **Data access.** DynamoDB partition keys scoped to tenants, bounded queries, validated pagination and optimistic versions. Sensitive writes require transactional authorization checks.
+- **Event processing.** A transactional outbox, EventBridge routing, SQS buffering and idempotent worker transitions. Delivery and processing failures have separate recovery paths.
+- **Operations and delivery.** Independent Lambda roles, versions, aliases and concurrency limits. CloudWatch telemetry, retention and budget notifications accompany five separately owned stack contracts and reviewed future deployment.
 
-[Data keys and access patterns](docs/DATA-MODEL.md) · [Authorization flow](architecture/diagrams/authorization.svg)
+The target application uses React, TypeScript and Vite with Python Lambda handlers. Its workspace covers login, tenant selection, resource CRUD, membership administration and job status. The planned local sandbox uses separate test identity and data adapters. [Application and local design](architecture/ARCHITECTURE.md) · [Data model](docs/DATA-MODEL.md) · [Stack contracts](docs/STACK-CONTRACTS.md)
 
-## Technical capabilities and stack
+## Profiles and integration
 
-| Area | Target implementation |
-| --- | --- |
-| Frontend | React, TypeScript, Vite, S3, CloudFront and OAC |
-| API and identity | HTTP API, Cognito access tokens and PKCE |
-| Compute | Python Lambda, independent roles, versions and aliases |
-| Data | DynamoDB, conditional writes and tenant-aware queries |
-| Events | Transactional outbox, EventBridge, SQS, DLQ and worker |
-| Operations | CloudWatch, Budgets, bounded concurrency and retention |
-| Engineering | Terraform, Python CLI, Bash, PowerShell and controlled GitHub Actions |
+| Profile | Defined scope | Intended use |
+| --- | --- | --- |
+| Starter | Authenticated API, tenant CRUD, private frontend and baseline monitoring | Initial SaaS application with a small footprint |
+| Professional | Starter plus events, queues, workers and extended operations | SaaS teams with asynchronous workloads |
+| Enterprise | Shared core, environment governance and explicitly selected controls | Multiple controlled environments |
 
-## Modular infrastructure
-
-Five independent states define resource ownership and recovery boundaries.
-
-| Stack | Responsibility |
-| --- | --- |
-| 00 Bootstrap | Versioned, encrypted state and locking |
-| 01 Foundation | Shared security, federation and cost controls |
-| 02 Identity and Data | Cognito, DynamoDB and persistent tenant data |
-| 03 Application | API, functions, events, queues and application permissions |
-| 04 Edge and Delivery | Private frontend, CloudFront, certificates and optional WAF |
-
-[Inputs, outputs and deployment order](docs/STACK-CONTRACTS.md) · [Stack diagram](architecture/diagrams/terraform-stacks.svg)
-
-## Reference application
-
-The specified Multi-Tenant SaaS Workspace includes login, tenant selection, resource CRUD, membership management and background-job status. Business services, AWS adapters and local test identities have separate responsibilities. The React application, Lambda handlers and sandbox are pending implementation in this architecture edition.
-
-## Commercial profiles
-
-| Profile | Intended scope |
-| --- | --- |
-| Starter | Authenticated API, tenant CRUD, private frontend and baseline monitoring |
-| Professional | Starter plus event processing, workers and extended operations |
-| Enterprise | Professional plus environment governance and explicitly selected controls |
-
-Essential authorization and isolation apply to all profiles. WAF, customer-managed KMS, domains and PITR require explicit selections. [Profile contracts](docs/PROFILES.md)
+All profile examples start in Development Mode with tenant isolation and authorization required. WAF and point-in-time recovery default to disabled. Custom domains and customer-managed KMS require explicit configuration during implementation. The product is designed to operate independently, with shared-resource ownership contracts for future portfolio integration. [Configuration and ownership](docs/CONFIGURATION.md) · [Profile contracts](docs/PROFILES.md) · [Costs](COST-ESTIMATION.md)
 
 ## Quick start
 
-Inspect the architecture and run its local integrity checks with Python 3.10+.
+From the repository root, use Python 3.10 or later to validate the architecture files and generate the source package.
 
-```bash
-python scripts/validate.py
-python scripts/package.py
+**PowerShell**
+
+```powershell
+python .\scripts\validate.py
+python .\scripts\package.py
 ```
 
-The second command creates a deterministic architecture source archive and checksum in dist. [Architecture quick start](QUICKSTART.md)
+**Bash**
 
-## Local sandbox and configuration
+```bash
+python3 scripts/validate.py
+python3 scripts/package.py
+```
 
-The planned sandbox uses a local API, test identity adapter, shared business services and a local repository/event runner. Test identity code must be excluded from cloud artifacts. [Local topology](architecture/diagrams/local-development.svg)
-
-A strict draft [configuration schema](config/schema.json), [YAML example](config/platform.example.yaml) and [profile inputs](profiles/) define secure defaults. The complete installer, wizard and Terraform generation remain pending. [Configuration contract](docs/CONFIGURATION.md)
-
-## Security architecture
-
-The design requires private S3, TLS, narrow execution roles, verified access tokens and backend-owned permissions. HTTP API origin traffic retains independent authentication and throttling. Optional CloudFront WAF has an explicitly documented protection boundary. Secrets and sensitive state are excluded from distribution.
-
-[Security](SECURITY.md) · [IAM diagram](architecture/diagrams/iam-security.svg)
-
-## Scalability and event reliability
-
-Functions have independent concurrency and sizing limits. DynamoDB uses bounded key-based queries and optimistic versions. Hot tenants and shared quotas require measured capacity planning. Jobs persist atomically with outbox events, and workers apply idempotent state transitions. DLQs and partial-batch handling isolate failures.
-
-[Event architecture](architecture/diagrams/event-driven.svg) · [Event schema](contracts/job-event.schema.json) · [Operations](docs/OPERATIONS.md)
-
-## Operational costs
-
-The cost model defines low, medium and high workloads and includes identity, compute, data, delivery, logs and optional services. Regional price verification and numeric estimates remain pending. Budget notifications complement operational limits. [Cost methodology and sources](COST-ESTIMATION.md)
-
-## Well-Architected alignment
-
-The architecture maps decisions to operational excellence, security, reliability, performance efficiency, cost optimization and sustainability. [Six-pillar assessment](docs/WELL-ARCHITECTED.md)
+The package command writes the architecture ZIP, per-file manifest and SHA-256 checksum. Windows execution has been checked locally. Linux-native execution remains untested. [Full quick start and contract tests](QUICKSTART.md) · [Compatibility](COMPATIBILITY.md) · [Future buyer deployment](docs/DEPLOYMENT.md)
 
 ## Repository map
 
-| Location | Contents |
+| Path | Purpose |
 | --- | --- |
-| [architecture/](architecture/) | Specification, diagrams and threat model |
-| [config/](config/) | Draft schema and example |
-| [profiles/](profiles/) | Secure profile contracts |
-| [contracts/](contracts/) | Versioned event schema |
-| [docs/](docs/) | Data, stacks, operations and buyer deployment contracts |
-| [scripts/](scripts/) | Local architecture validation and deterministic packaging |
+| [architecture](architecture/) | Architecture specification, fourteen editable diagrams and threat model |
+| [config](config/) | Draft configuration schema and YAML example |
+| [profiles](profiles/) | Starter, Professional and Enterprise input contracts |
+| [contracts](contracts/) | Versioned background-job event schema |
+| [docs](docs/) | Data model, stack ownership, operations and deployment design |
+| [scripts](scripts/) | Local architecture validation and deterministic ZIP packaging |
+| [tests](tests/) | Configuration invariants and event-schema acceptance checks |
 
-## Reproducibility and validation
+## Security and assurance
 
-The source package normalizes file order, timestamps and archive metadata, generates a per-file manifest and records SHA-256. Local checks inspect links, diagrams, JSON contracts and required files. [Executed evidence](VALIDATION.md) · [Engineering report](FINAL-ENGINEERING-REPORT.md)
+The design requires verified identity, canonical memberships and tenant-specific resource access in every profile. Platform administration and tenant administration have distinct responsibilities. The API origin retains independent authentication and throttling, and optional CloudFront WAF has an explicitly documented coverage boundary. [Controls](SECURITY.md) · [Tenant authorization flow](architecture/diagrams/authorization.svg) · [AWS Well-Architected alignment](docs/WELL-ARCHITECTED.md)
 
-## Current delivery and limitations
+Bounded queries, concurrency limits, outbox publication and idempotency address scaling and retry behavior. Hot tenants and shared service quotas require load testing. Lambda versions, frontend artifacts, infrastructure state and data recovery have separate procedures. The cost model defines three workload scenarios, with regional prices and numeric estimates pending verification. [Operational trade-offs](docs/OPERATIONS.md) · [Cost methodology](COST-ESTIMATION.md)
 
-**ARCHITECTURE SPECIFICATION PUBLISHED**
-
-This edition contains the architecture, visual assets and contracts. Terraform resources, the SaaS application, product CLI, scanners and full clean-install acceptance are pending. The diagrams describe the approved target design. AWS deployment has not been tested. [Implementation status](IMPLEMENTATION-STATUS.md)
+The recorded local run passed **eight contract tests**, repeated after extraction in a fresh virtual environment. Architecture validation reported **zero errors**, all **73 manifest entries** matched their hashes, and two equivalent ZIP builds produced the same SHA-256. These results cover the published architecture and schemas. Application isolation tests, Terraform validation, security scanners, complete product installation and live AWS integration remain pending. [Validation evidence](VALIDATION.md) · [Engineering report](FINAL-ENGINEERING-REPORT.md)
 
 ## Commercial distribution
 
-The architecture archive is independently inspectable. The complete commercial product remains under engineering. Licensing and support terms require the owner's decision. [Product scope](PRODUCT.md) · [License status](LICENSE)
+The deterministic architecture ZIP includes documentation, editable diagrams, contracts, validation scripts and a per-file SHA-256 manifest. File order, timestamps and archive metadata are normalized. The published Architecture V3 release is available with its outer checksum. The complete commercial platform remains under engineering, and final licensing terms remain an owner decision. [Published release](https://github.com/emanuelgm1998-byte/aws-serverless-saas-platform/releases/tag/architecture-v3) · [Commercial scope](PRODUCT.md) · [License status](LICENSE)
 
 ## Author and credentials
 
