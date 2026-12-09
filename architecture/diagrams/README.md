@@ -113,3 +113,5 @@ Planned sandbox. Local identity code must be excluded from Lambda artifacts. Tes
 Full installation flow is the target product contract. This architecture edition provides diagrams, contracts and local documentation validation. Complete product engineering remains tracked separately.
 
 [Editable Mermaid](installation.mmd) · [SVG](installation.svg)
+
+Diagram styling uses a light canvas, white service cards and dark text to align with the Container Platform architecture series.
