@@ -4,15 +4,25 @@
 
 **Build Without Servers. Scale With Demand.**
 
-Target version 1.0.0 · Architecture V3 · Series 04/07 · [Español](README.es.md)
+Architecture edition V3 · Platform target 1.0.0 · Series 04/07 · [Español](README.es.md)
 
 A serverless SaaS architecture for authenticated APIs, tenant workspaces and background jobs in the buyer's AWS account. The design brings together private frontend delivery, Cognito identity and tenant-scoped data access. Five stack contracts separate shared infrastructure, persistent identity and data, application services and edge delivery.
 
 This release contains the architecture specification, editable diagrams, configuration contracts and local validation tools. Terraform resources, the reference application and the product CLI remain pending implementation. [Delivery status](IMPLEMENTATION-STATUS.md)
 
-## Business use
+[Architecture](#architecture) · [Quick start](#quick-start) · [Validation](#security-and-assurance) · [Commercial enquiries](#delivery-and-commercial-enquiries)
 
-SaaS teams often assemble authentication, tenant permissions, data storage and background processing separately. Platform owners can use this design to establish a common access boundary, review resource ownership and define recovery procedures before building the application. The buyer retains control of the AWS account, environment, data and costs.
+## Business value
+
+For SaaS founders, engineering leads and architecture consultants defining an AWS product before implementation. The deliverable makes tenant boundaries, data ownership and background processing explicit enough to review and scope the build.
+
+| Team need | Delivered mechanism | Practical value |
+| --- | --- | --- |
+| Define tenant access before coding | Membership, authorization and tenant-scoped data contracts | Establish the access rules that implementation and tests must enforce. |
+| Separate application and infrastructure ownership | Five stack contracts and architecture decisions | Identify dependencies, state boundaries and handover responsibilities. |
+| Plan asynchronous behavior and recovery | Outbox, queue, idempotency and failure-flow specifications | Scope worker implementation and operational acceptance. |
+
+This edition is suitable for architecture evaluation and implementation planning. It contains no deployable SaaS application or Terraform resource implementation.
 
 ## Architecture
 
@@ -82,11 +92,26 @@ The design requires verified identity, canonical memberships and tenant-specific
 
 Bounded queries, concurrency limits, outbox publication and idempotency address scaling and retry behavior. Hot tenants and shared service quotas require load testing. Lambda versions, frontend artifacts, infrastructure state and data recovery have separate procedures. The cost model defines three workload scenarios, with regional prices and numeric estimates pending verification. [Operational trade-offs](docs/OPERATIONS.md) · [Cost methodology](COST-ESTIMATION.md)
 
-The recorded local run passed **eight contract tests**, repeated after extraction in a fresh virtual environment. Architecture validation reported **zero errors**, all **73 manifest entries** matched their hashes, and two equivalent ZIP builds produced the same SHA-256. These results cover the published architecture and schemas. Application isolation tests, Terraform validation, security scanners, complete product installation and live AWS integration remain pending. [Validation evidence](VALIDATION.md) · [Engineering report](FINAL-ENGINEERING-REPORT.md)
+The recorded local run passed **eight contract tests**, repeated after extraction in a fresh virtual environment. Architecture validation reported **zero errors**, the packaged file manifest matched its hashes, and two equivalent ZIP builds produced the same SHA-256. These results cover the published architecture and schemas. Application isolation tests, Terraform validation, security scanners, complete product installation and live AWS integration remain pending. [Validation evidence](VALIDATION.md) · [Engineering report](FINAL-ENGINEERING-REPORT.md)
 
-## Commercial distribution
+## Delivery and commercial enquiries
 
-The deterministic architecture ZIP includes documentation, editable diagrams, contracts, validation scripts and a per-file SHA-256 manifest. File order, timestamps and archive metadata are normalized. The published Architecture V3 release is available with its outer checksum. The complete commercial platform remains under engineering, and final licensing terms remain an owner decision. [Published release](https://github.com/emanuelgm1998-byte/aws-serverless-saas-platform/releases/tag/architecture-v3) · [Commercial scope](PRODUCT.md) · [License status](LICENSE)
+Architecture V3 is an architecture and implementation-planning package. It can support a scoped design review or future build engagement, subject to agreed licensing.
+
+| Included in this edition | Separate implementation scope |
+| --- | --- |
+| Architecture specification, 14 editable diagrams and decisions | Terraform resources and deployment automation |
+| Identity, tenancy, data and event contracts | Frontend, API, workers and product CLI |
+| Profile examples, schemas and eight contract tests | Runtime authorization, isolation, load and recovery tests |
+| Operating design, cost methodology and deterministic source ZIP | Live AWS integration, verified estimates and production acceptance |
+
+**Evaluation path:** review the tenant and stack contracts → validate the architecture package → agree application requirements → define implementation milestones and acceptance tests.
+
+[Download Architecture V3](https://github.com/emanuelgm1998-byte/aws-serverless-saas-platform/releases/tag/architecture-v3) · [Delivery status](IMPLEMENTATION-STATUS.md) · [Commercial scope](PRODUCT.md) · [License status](LICENSE)
+
+The ZIP includes a per-file SHA-256 manifest and outer checksum. Release assets are versioned snapshots. Target version 1.0.0 describes the planned platform, not a completed application. Final use and redistribution rights require an owner-approved license.
+
+To scope an engagement, [contact Emanuel Gonzalez Michea](https://www.linkedin.com/in/emanuel-gonzalez-michea/) with your intended use, existing environment and acceptance requirements. Licensing, implementation, pricing and support are agreed separately; no managed service or SLA is included by this repository.
 
 ## Author and credentials
 

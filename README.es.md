@@ -1,87 +1,123 @@
-![AWS Serverless SaaS Platform 04/07 con el grifo dorado](assets/banner.png)
+![AWS Serverless SaaS Platform con el grifo dorado](assets/banner.png)
 
 # AWS Serverless SaaS Platform
 
 **Build Without Servers. Scale With Demand.**
 
-Versión objetivo 1.0.0 · Arquitectura V3 · Serie 04/07 · [English](README.md)
+Edición de arquitectura V3 · Plataforma objetivo 1.0.0 · Serie 04/07 · [English](README.md)
 
-Arquitectura SaaS serverless para APIs autenticadas, espacios de trabajo por tenant y procesos asíncronos en la cuenta AWS del comprador. El diseño integra entrega privada del frontend, identidad con Cognito y acceso a datos delimitado por tenant. Cinco contratos de stacks separan infraestructura compartida, identidad y datos persistentes, aplicación y entrega.
+Arquitectura SaaS serverless para APIs autenticadas, espacios de trabajo por tenant y procesamiento asíncrono en la cuenta AWS del comprador. Cinco contratos de stack separan infraestructura compartida, identidad, datos, servicios y entrega web.
 
-Esta edición contiene la especificación, diagramas editables, contratos de configuración y herramientas de validación local. Los recursos Terraform, la aplicación de referencia y el CLI de producto permanecen pendientes de implementación. [Estado de entrega](IMPLEMENTATION-STATUS.md)
+**Estado de entrega:** especificación, diagramas editables, contratos y herramientas de validación local. Los recursos Terraform, la aplicación y la CLI del producto permanecen pendientes. [Estado de implementación](IMPLEMENTATION-STATUS.md)
 
-## Valor para el equipo
+[Arquitectura](#arquitectura) · [Inicio rápido](#inicio-rápido) · [Validación](#seguridad-y-validación) · [Consultas comerciales](#entrega-y-consultas-comerciales)
 
-Los equipos SaaS suelen construir autenticación, permisos, almacenamiento y procesos asíncronos por separado. Esta arquitectura define una frontera de acceso común y permite revisar propiedad de recursos, recuperación y costos antes de implementar la aplicación. El comprador conserva el control de su cuenta, entorno y datos.
+## Valor para el negocio
+
+Para fundadores SaaS, responsables de ingeniería y consultores que definen el producto antes de implementarlo. La entrega permite revisar límites de acceso, propiedad de datos y comportamiento asíncrono como parte del alcance de construcción.
+
+| Necesidad | Mecanismo incluido | Utilidad para el equipo |
+| --- | --- | --- |
+| Definir acceso por tenant | Contratos de membresía, autorización y datos | Acordar reglas que el código y sus pruebas deberán cumplir. |
+| Separar responsabilidades | Cinco contratos de stack y decisiones documentadas | Identificar dependencias, estados y responsables. |
+| Diseñar procesamiento y recuperación | Especificaciones de outbox, colas e idempotencia | Preparar la implementación de workers y su aceptación operativa. |
+
+Esta edición sirve para evaluación arquitectónica y planificación. No contiene una aplicación SaaS desplegable ni recursos Terraform implementados.
 
 ## Arquitectura
 
-![Entrega privada del frontend, API autenticada y datos por tenant en AWS](architecture/diagrams/high-level.png)
+![Arquitectura AWS con frontend privado, API autenticada y datos por tenant](architecture/diagrams/high-level.png)
 
-CloudFront entrega el frontend desde S3 privado mediante OAC y dirige las solicitudes de API a API Gateway. Cognito emite tokens de acceso en el flujo de identidad. Lambda verifica membresía, rol y propiedad del recurso antes de acceder a DynamoDB. Los perfiles con eventos incorporan EventBridge, SQS, workers y colas de mensajes fallidos.
+El diseño propone CloudFront con S3 privado mediante OAC y enrutamiento de API a API Gateway. Cognito emite tokens mediante un flujo separado. Los handlers Lambda deberán verificar membresía, rol y propiedad antes de acceder a DynamoDB. Los perfiles con eventos incorporan EventBridge, SQS, workers y colas de errores.
 
-Los cinco stacks previstos son Bootstrap, Foundation, Identity/Data, Application y Edge/Delivery. [14 diagramas editables](architecture/diagrams/README.md) · [Decisiones](ARCHITECTURE-DECISIONS.md) · [Contratos de stacks](docs/STACK-CONTRACTS.md)
+[14 diagramas editables](architecture/diagrams/README.md) · [Decisiones](ARCHITECTURE-DECISIONS.md) · [Modelo de amenazas](architecture/threat-model/README.md)
 
-## Capacidades y perfiles
+## Capacidades especificadas y perfiles
 
-- **Entrega privada.** S3 con bloqueo de acceso público, CloudFront OAC, HTTPS y rutas SPA que preservan los errores de la API.
-- **Identidad y aislamiento.** Cognito con PKCE, tokens verificados y membresías controladas por el backend. Cada operación verifica permisos y propiedad dentro del tenant.
-- **Datos y eventos.** Consultas acotadas, paginación validada y versiones optimistas en DynamoDB. Outbox transaccional, SQS y workers idempotentes para los trabajos asíncronos.
-- **Operación.** Roles y concurrencia por función, observabilidad, retención y procedimientos de recuperación para código, infraestructura y datos.
+- Entrega privada, HTTPS, cabeceras de seguridad y caché autenticada desactivada.
+- Cognito Authorization Code con PKCE, tokens verificados y membresías controladas por el backend.
+- Claves DynamoDB por tenant, consultas acotadas, paginación validada y versiones optimistas.
+- Outbox transaccional, rutas de eventos, procesamiento idempotente y recuperación separada de fallos.
+- Roles Lambda independientes, versiones, alias, concurrencia, telemetría y contratos de despliegue.
 
-| Perfil | Alcance definido |
-| --- | --- |
-| Starter | API autenticada, CRUD por tenant, frontend privado y observabilidad básica |
-| Professional | Starter más eventos, colas, workers y operación ampliada |
-| Enterprise | Mismo núcleo, gobierno por entorno y controles seleccionados explícitamente |
+La aplicación objetivo usa React/TypeScript/Vite y handlers Python. El diseño incluye inicio de sesión, selección de tenant, CRUD, administración de membresías y estado de trabajos. Son responsabilidades de implementación, no funcionalidades ejecutables de esta entrega.
 
-Todos los ejemplos comienzan en Development Mode y exigen aislamiento y autorización. WAF y PITR están desactivados por defecto. El diseño permite operación independiente e integración futura mediante contratos de propiedad de recursos compartidos. [Configuración y propiedad](docs/CONFIGURATION.md) · [Perfiles](docs/PROFILES.md)
+| Perfil | Alcance definido | Uso previsto |
+| --- | --- | --- |
+| Starter | API autenticada, CRUD por tenant y frontend privado | Aplicación SaaS inicial. |
+| Professional | Eventos, colas, workers y operación ampliada | Procesos asíncronos. |
+| Enterprise | Núcleo compartido y gobierno por entorno | Varios entornos controlados. |
 
-La aplicación de referencia prevista utiliza React, TypeScript, Vite y Python. Incluye login, selección de tenant, CRUD, administración de miembros y estado de trabajos. El sandbox local utilizará adaptadores de identidad y datos separados de los artefactos cloud. [Guía de arquitectura](docs/GUIA-ARQUITECTURA.es.md)
+Los ejemplos parten en Development Mode con autorización y aislamiento requeridos. WAF y recuperación a un punto en el tiempo están desactivados por defecto. Dominios propios y claves KMS requieren selección explícita. La integración con otros proyectos está definida mediante contratos de propiedad.
+
+[Configuración](docs/CONFIGURATION.md) · [Perfiles](docs/PROFILES.md) · [Datos](docs/DATA-MODEL.md) · [Stacks](docs/STACK-CONTRACTS.md) · [Costos](COST-ESTIMATION.md)
 
 ## Inicio rápido
 
-Desde la raíz del repositorio, utiliza Python 3.10 o posterior para validar la arquitectura y generar el paquete de fuentes.
+Con Python 3.10 o posterior, desde la raíz del repositorio:
 
-**Windows PowerShell**
+**PowerShell**
 
 ```powershell
 python .\scripts\validate.py
 python .\scripts\package.py
 ```
 
-**Linux Bash**
+**Bash**
 
 ```bash
 python3 scripts/validate.py
 python3 scripts/package.py
 ```
 
-El empaquetado genera el ZIP de arquitectura, manifiesto de archivos y checksum SHA-256. La ejecución local se verificó en Windows. La ejecución nativa en Linux sigue pendiente. [Inicio rápido completo](QUICKSTART.md) · [Compatibilidad](COMPATIBILITY.md)
+Los comandos validan archivos y generan el ZIP de arquitectura con manifiesto y checksum. No despliegan infraestructura. La ejecución Windows fue comprobada; Linux nativo sigue pendiente.
+
+[Inicio rápido y pruebas de contratos](QUICKSTART.md) · [Compatibilidad](COMPATIBILITY.md) · [Diseño de despliegue futuro](docs/DEPLOYMENT.md)
+
+## Seguridad y validación
+
+La arquitectura requiere identidad verificada, membresías canónicas y acceso por tenant en cada operación. Distingue administración de plataforma y de tenant. El origen API conserva autenticación y límites propios; la cobertura del WAF opcional se documenta explícitamente.
+
+El registro local incluye **ocho pruebas de contratos aprobadas**, repetidas tras extraer el paquete en un entorno virtual nuevo, y **cero errores** de validación de arquitectura. El manifiesto coincidió con los hashes y dos ZIP equivalentes produjeron el mismo SHA-256.
+
+Estos resultados validan documentos y esquemas. Quedan pendientes aislamiento real de aplicación, Terraform, escáneres, carga, recuperación e integración AWS. El modelo de costos contiene escenarios y metodología; precios regionales y estimaciones numéricas necesitan verificación.
+
+[Validación](VALIDATION.md) · [Informe de ingeniería](FINAL-ENGINEERING-REPORT.md) · [Seguridad](SECURITY.md) · [Operación](docs/OPERATIONS.md) · [AWS Well-Architected](docs/WELL-ARCHITECTED.md)
 
 ## Mapa del repositorio
 
-| Ruta | Propósito |
+| Ruta | Contenido |
 | --- | --- |
-| [architecture](architecture/) | Especificación, diagramas editables y modelo de amenazas |
-| [config](config/) y [profiles](profiles/) | Esquema, ejemplo YAML y contratos de perfiles |
+| [architecture](architecture/) | Especificación, diagramas y amenazas |
+| [config](config/) / [profiles](profiles/) | Esquema y contratos de configuración |
 | [contracts](contracts/) | Esquema versionado de eventos |
-| [docs](docs/) | Datos, stacks, operación y despliegue futuro |
-| [scripts](scripts/) y [tests](tests/) | Validación, empaquetado y pruebas de contratos |
+| [docs](docs/) | Datos, stacks y operación prevista |
+| [scripts](scripts/) / [tests](tests/) | Validación, empaquetado y contratos |
 
-## Seguridad, validación y distribución
+## Entrega y consultas comerciales
 
-El diseño exige identidad verificada y autorización de tenant en todos los perfiles. El acceso directo al origen de la API tiene controles propios, y el alcance del WAF opcional de CloudFront está documentado. Los límites de consulta y concurrencia, la retención y la idempotencia abordan capacidad, costos y reintentos. [Seguridad](SECURITY.md) · [Operación](docs/OPERATIONS.md) · [Seis pilares Well-Architected](docs/WELL-ARCHITECTED.md)
+Architecture V3 es un paquete de arquitectura y planificación. Puede sustentar una revisión de diseño o una futura implementación con licencia y alcance acordados.
 
-El registro local incluye **ocho pruebas de contratos aprobadas**, repetidas desde una extracción limpia, y **cero errores** de validación de arquitectura. Se verificaron los hashes de **73 archivos** y dos empaquetados equivalentes produjeron el mismo SHA-256. Las pruebas funcionales de aislamiento, Terraform, escáneres, instalación completa e integración AWS permanecen pendientes. [Evidencia local](VALIDATION.md) · [Informe de ingeniería](FINAL-ENGINEERING-REPORT.md)
+| Incluido | Implementación adicional |
+| --- | --- |
+| Especificación, 14 diagramas y decisiones | Recursos Terraform y automatización de despliegue |
+| Contratos de identidad, tenants, datos y eventos | Frontend, API, workers y CLI |
+| Esquemas, perfiles y ocho pruebas de contratos | Autorización real, aislamiento, carga y recuperación |
+| Diseño operativo, metodología de costos y ZIP | AWS, estimaciones verificadas y aceptación de producción |
 
-El ZIP publicado incluye documentación, diagramas, contratos, scripts y manifiesto SHA-256. El modelo de costos define escenarios de carga y mantiene pendientes los precios regionales y los totales numéricos. La plataforma comercial completa sigue en desarrollo y su licencia definitiva depende del propietario. [Release de arquitectura](https://github.com/emanuelgm1998-byte/aws-serverless-saas-platform/releases/tag/architecture-v3) · [Costos](COST-ESTIMATION.md) · [Alcance del producto](PRODUCT.md) · [Licencia](LICENSE)
+**Ruta de evaluación:** revisar tenants y stacks → validar el paquete → acordar requisitos de aplicación → definir hitos de implementación y pruebas de aceptación.
+
+[Descargar Architecture V3](https://github.com/emanuelgm1998-byte/aws-serverless-saas-platform/releases/tag/architecture-v3) · [Estado de entrega](IMPLEMENTATION-STATUS.md) · [Alcance comercial](PRODUCT.md) · [Licencia](LICENSE)
+
+El ZIP incluye manifiesto SHA-256 y checksum externo. Cada release conserva su versión fija. La versión objetivo 1.0.0 corresponde a la plataforma prevista, todavía no completada. Los derechos de uso y redistribución requieren licencia aprobada por el propietario.
+
+Para definir un proyecto, [contacta a Emanuel Gonzalez Michea](https://www.linkedin.com/in/emanuel-gonzalez-michea/) e indica el uso previsto, tu entorno actual y los criterios de aceptación. Licencia, implementación, precio y soporte se acuerdan por separado. El repositorio no incluye un servicio gestionado ni un SLA.
 
 ## Autor y credenciales
 
 **Emanuel Gonzalez Michea** · [GitHub](https://github.com/emanuelgm1998-byte) · [LinkedIn](https://www.linkedin.com/in/emanuel-gonzalez-michea/)
 
-Selecciona un sello para verificar la credencial en Credly.
+Selecciona una insignia para verificar la credencial en Credly.
 
 <a href="https://www.credly.com/badges/c7b45e88-75bf-41cf-9637-da95e00c4543"><img src="assets/aws-developer.png" width="126" height="126" alt="AWS Certified Developer – Associate"></a>
 <a href="https://www.credly.com/badges/896d0fff-96f8-4eb8-8428-bc3d9430b7ce"><img src="assets/security-plus.png" width="126" height="126" alt="CompTIA Security+ ce Certification"></a>
