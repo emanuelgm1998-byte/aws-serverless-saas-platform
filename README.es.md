@@ -12,6 +12,18 @@ Arquitectura SaaS serverless para APIs autenticadas, espacios de trabajo por ten
 
 [Arquitectura](#arquitectura) · [Inicio rápido](#inicio-rápido) · [Validación](#seguridad-y-validación) · [Consultas comerciales](#entrega-y-consultas-comerciales)
 
+## Encaje comercial
+
+**Definir aislamiento y límites de aplicación antes de implementar un SaaS.**
+
+**Cliente objetivo:** Fundadores y líderes de ingeniería que definen un producto serverless.
+
+**Entregable actual:** Arquitectura, catorce diagramas, contratos de stacks y validación local de esquemas.
+
+**Estado de compra técnica:** Paquete de arquitectura; aplicación y recursos Terraform sin implementar.
+
+[Alcance, evaluación y criterios de aceptación](COMMERCIAL-BRIEF.es.md) · [Conversar sobre tu proyecto](https://www.linkedin.com/in/emanuel-gonzalez-michea/)
+
 ## Valor para el negocio
 
 Para fundadores SaaS, responsables de ingeniería y consultores que definen el producto antes de implementarlo. La entrega permite revisar límites de acceso, propiedad de datos y comportamiento asíncrono como parte del alcance de construcción.

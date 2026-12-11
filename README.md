@@ -12,6 +12,18 @@ This release contains the architecture specification, editable diagrams, configu
 
 [Architecture](#architecture) · [Quick start](#quick-start) · [Validation](#security-and-assurance) · [Commercial enquiries](#delivery-and-commercial-enquiries)
 
+## Commercial fit
+
+**Resolve tenancy and application boundaries before committing to a SaaS build.**
+
+**Best fit:** Founders and engineering leads scoping a serverless product.
+
+**Current deliverable:** Architecture, fourteen diagrams, stack contracts and local schema validation.
+
+**Evaluation status:** Architecture package; application and Terraform resources are not implemented.
+
+[Scope, evaluation and acceptance criteria](COMMERCIAL-BRIEF.md) · [Discuss your project](https://www.linkedin.com/in/emanuel-gonzalez-michea/)
+
 ## Business value
 
 For SaaS founders, engineering leads and architecture consultants defining an AWS product before implementation. The deliverable makes tenant boundaries, data ownership and background processing explicit enough to review and scope the build.
