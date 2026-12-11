@@ -12,18 +12,6 @@ This release contains the architecture specification, editable diagrams, configu
 
 [Architecture](#architecture) · [Quick start](#quick-start) · [Validation](#security-and-assurance) · [Commercial enquiries](#delivery-and-commercial-enquiries)
 
-## Commercial fit
-
-**Resolve tenancy and application boundaries before committing to a SaaS build.**
-
-**Best fit:** Founders and engineering leads scoping a serverless product.
-
-**Current deliverable:** Architecture, fourteen diagrams, stack contracts and local schema validation.
-
-**Evaluation status:** Architecture package; application and Terraform resources are not implemented.
-
-[Scope, evaluation and acceptance criteria](COMMERCIAL-BRIEF.md) · [Discuss your project](https://www.linkedin.com/in/emanuel-gonzalez-michea/)
-
 ## Business value
 
 For SaaS founders, engineering leads and architecture consultants defining an AWS product before implementation. The deliverable makes tenant boundaries, data ownership and background processing explicit enough to review and scope the build.
@@ -34,7 +22,9 @@ For SaaS founders, engineering leads and architecture consultants defining an AW
 | Separate application and infrastructure ownership | Five stack contracts and architecture decisions | Identify dependencies, state boundaries and handover responsibilities. |
 | Plan asynchronous behavior and recovery | Outbox, queue, idempotency and failure-flow specifications | Scope worker implementation and operational acceptance. |
 
-This edition is suitable for architecture evaluation and implementation planning. It contains no deployable SaaS application or Terraform resource implementation.
+**Evaluation outcome:** one tenant scenario traced from identity through data and background jobs, an open-decision list and criteria for scoping implementation. This edition delivers the design; it contains no deployable SaaS application or Terraform resources.
+
+[Commercial brief and evaluation](COMMERCIAL-BRIEF.md) · [Choose another solution](https://github.com/emanuelgm1998-byte/emanuelgm1998-byte/blob/main/SOLUTIONS.md)
 
 ## Architecture
 

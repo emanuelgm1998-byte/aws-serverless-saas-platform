@@ -1,46 +1,37 @@
 # Serverless SaaS Architecture — ficha comercial
 
-[English](COMMERCIAL-BRIEF.md) · [Documentación técnica](README.es.md)
+[English](COMMERCIAL-BRIEF.md) · [Documentación técnica](README.es.md) · [Selector de soluciones](https://github.com/emanuelgm1998-byte/emanuelgm1998-byte/blob/main/SOLUTIONS.es.md)
 
-## Decisión que facilita
+## Cuándo conviene empezar aquí
 
-Definir aislamiento y límites de aplicación antes de implementar un SaaS.
+Un fundador SaaS o responsable de ingeniería necesita acordar acceso por tenant, propiedad de datos y comportamiento asíncrono antes de encargar la implementación. La entrega disponible es Arquitectura V3: especificaciones, catorce diagramas editables, cinco contratos de stack, ejemplos de configuración y validación local.
 
-Cliente objetivo: Fundadores y líderes de ingeniería que definen un producto serverless. El propósito de la evaluación es comprobar encaje técnico antes de acordar implementación, licencia o soporte.
+La aplicación, los recursos Terraform y la CLI del producto no están implementados. Una aplicación lista para desplegar requiere un alcance de implementación separado.
 
-## Alcance disponible
+## Una evaluación arquitectónica acotada
 
-Arquitectura, catorce diagramas, contratos de stacks y validación local de esquemas.
+Selecciona un objeto de negocio y un trabajo asíncrono. Aporta el modelo de tenants, roles de membresía, ciclo de datos, carga esperada y requisitos de recuperación. Revisa quién puede crear, leer, modificar y eliminar el objeto; después recorre publicación, procesamiento, reintentos y recuperación del trabajo.
 
-**Madurez:** Paquete de arquitectura; aplicación y recursos Terraform sin implementar. El README y los informes de validación identifican las pruebas ejecutadas y sus límites. La disponibilidad pública del código no modifica su licencia.
-
-## Ejemplo de evaluación
-
-El comprador aporta: modelo de tenants, roles, ciclo de datos, trabajos asíncronos y objetivos de servicio. Se selecciona un escenario acotado y se ejecuta la validación local documentada. Los resultados se convierten en una lista de decisiones, dependencias y trabajo pendiente para ese entorno.
-
-## Modalidades para acordar
-
-| Modalidad | Resultado que debe especificarse en la propuesta |
+| Actividad de revisión | Evidencia a producir en el servicio |
 | --- | --- |
-| Revisión de arquitectura | Alcance, restricciones, decisiones técnicas y backlog priorizado |
-| Piloto acotado | Un escenario, datos autorizados y evidencia de aceptación |
-| Implementación e integración | Adaptación al entorno, pruebas y plan de recuperación |
-| Transferencia operativa | Runbooks, responsables, formación y condiciones de soporte |
+| Mapear roles y propiedad de recursos | Matriz de acceso con casos de rechazo entre tenants |
+| Asignar un propietario a cada recurso | Dependencias y decisiones de propiedad del estado |
+| Recorrer el trabajo asíncrono | Contrato de evento, regla de idempotencia y responsables de recuperación |
+| Ejecutar las verificaciones de arquitectura | Resultados de validación y preguntas de diseño pendientes |
+| Definir la construcción | Backlog priorizado y plan de aceptación de la aplicación |
 
-Estas modalidades sirven para definir una propuesta; no constituyen paquetes contratados, precios publicados ni promesas de disponibilidad.
+Son entregables propuestos para acordar con el comprador; no documentos personalizados ya incluidos en el repositorio.
 
-## Criterios de aceptación propuestos
+## Aceptación y transferencia
 
-Contratos validados; matriz de acceso, backlog de implementación y pruebas de aceptación acordados.
+La evidencia registrada cubre ocho pruebas de contratos, validación arquitectónica y empaquetado reproducible. Comienza por el [inicio rápido](QUICKSTART.md) y revisa el [informe de validación](VALIDATION.md).
 
-Cada contrato debe concretar alcance, entorno, responsables, evidencia requerida y tratamiento de defectos. Los resultados locales no sustituyen las pruebas en la infraestructura del comprador.
+El servicio de arquitectura concluye cuando el comprador acepta la matriz de acceso, las decisiones de propiedad, los supuestos abiertos y el plan de implementación. La aceptación futura del software requiere además pruebas ejecutables de autorización y aislamiento, despliegue, carga y recuperación. La validez del diseño no demuestra esas propiedades en ejecución.
 
-## Responsabilidades y costos
+## Alcance comercial
 
-El comprador controla sus cuentas, datos, credenciales y autorizaciones. La propuesta debe identificar los recursos creados, los existentes, el propietario del estado y los costos de servicios externos. No se garantizan ahorros, cumplimiento normativo, disponibilidad ni SLA con este repositorio.
+La propuesta debe identificar revisor, responsables de decisión, escenario, rondas de revisión y artefactos de transferencia. Implementación, servicios AWS, licencia y soporte operativo son partidas separadas. El acceso público no concede derechos de uso comercial o redistribución; revisa el [estado de licencia](LICENSE). No se incluye servicio administrado ni SLA.
 
-Licencia, servicios profesionales, hosting y soporte se acuerdan por separado. Revisar las condiciones del repositorio antes del uso o la redistribución comercial.
+## Definir una revisión
 
-## Próximo paso
-
-[Contactar a Emanuel Gonzalez Michea](https://www.linkedin.com/in/emanuel-gonzalez-michea/) con el problema de negocio, entorno actual, escenario prioritario y criterios de éxito. No enviar secretos ni información de clientes por canales públicos.
+[Contacta a Emanuel Gonzalez Michea](https://www.linkedin.com/in/emanuel-gonzalez-michea/) con el flujo de tu producto, modelo de tenants, arquitectura actual y decisiones que bloquean la implementación. Comparte esquemas representativos sin datos de clientes ni secretos.

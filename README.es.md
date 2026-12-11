@@ -12,18 +12,6 @@ Arquitectura SaaS serverless para APIs autenticadas, espacios de trabajo por ten
 
 [Arquitectura](#arquitectura) · [Inicio rápido](#inicio-rápido) · [Validación](#seguridad-y-validación) · [Consultas comerciales](#entrega-y-consultas-comerciales)
 
-## Encaje comercial
-
-**Definir aislamiento y límites de aplicación antes de implementar un SaaS.**
-
-**Cliente objetivo:** Fundadores y líderes de ingeniería que definen un producto serverless.
-
-**Entregable actual:** Arquitectura, catorce diagramas, contratos de stacks y validación local de esquemas.
-
-**Estado de compra técnica:** Paquete de arquitectura; aplicación y recursos Terraform sin implementar.
-
-[Alcance, evaluación y criterios de aceptación](COMMERCIAL-BRIEF.es.md) · [Conversar sobre tu proyecto](https://www.linkedin.com/in/emanuel-gonzalez-michea/)
-
 ## Valor para el negocio
 
 Para fundadores SaaS, responsables de ingeniería y consultores que definen el producto antes de implementarlo. La entrega permite revisar límites de acceso, propiedad de datos y comportamiento asíncrono como parte del alcance de construcción.
@@ -34,7 +22,9 @@ Para fundadores SaaS, responsables de ingeniería y consultores que definen el p
 | Separar responsabilidades | Cinco contratos de stack y decisiones documentadas | Identificar dependencias, estados y responsables. |
 | Diseñar procesamiento y recuperación | Especificaciones de outbox, colas e idempotencia | Preparar la implementación de workers y su aceptación operativa. |
 
-Esta edición sirve para evaluación arquitectónica y planificación. No contiene una aplicación SaaS desplegable ni recursos Terraform implementados.
+**Resultado de una evaluación:** un escenario de tenant trazado desde identidad hasta datos y trabajos asíncronos, una lista de decisiones pendientes y criterios para contratar la implementación. Esta edición entrega el diseño; no contiene aplicación SaaS ni recursos Terraform desplegables.
+
+[Ficha comercial y evaluación](COMMERCIAL-BRIEF.es.md) · [Elegir otra solución](https://github.com/emanuelgm1998-byte/emanuelgm1998-byte/blob/main/SOLUTIONS.es.md)
 
 ## Arquitectura
 
