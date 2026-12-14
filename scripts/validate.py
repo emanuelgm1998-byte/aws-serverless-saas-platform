@@ -1,9 +1,9 @@
 """Validate architecture assets using only the Python standard library."""
-from pathlib import Path
 import json
 import re
 import sys
 import xml.etree.ElementTree as ET
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 

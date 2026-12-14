@@ -2,7 +2,7 @@
 
 # AWS Serverless SaaS Platform
 
-**Build Without Servers. Scale With Demand.**
+**Define tenant boundaries and test job retries before building the SaaS application.**
 
 Architecture edition V3 · Platform target 1.0.0 · Series 04/07 · [Español](README.es.md)
 
@@ -25,6 +25,16 @@ For SaaS founders, engineering leads and architecture consultants defining an AW
 **Evaluation outcome:** one tenant scenario traced from identity through data and background jobs, an open-decision list and criteria for scoping implementation. This edition delivers the design; it contains no deployable SaaS application or Terraform resources.
 
 [Commercial brief and evaluation](COMMERCIAL-BRIEF.md) · [Choose another solution](https://github.com/emanuelgm1998-byte/emanuelgm1998-byte/blob/main/SOLUTIONS.md)
+
+### What happens when the same job arrives twice?
+
+The sample returns `eligible` on first delivery and `duplicate` on replay. A mismatched tenant returns `owner_mismatch`. This exercise compares a synthetic event with a job snapshot in memory. A production worker still needs durable, atomic processing.
+
+**Run locally** · Python 3.10+ with [requirements-test.txt](requirements-test.txt) · [Implementation](scripts/replay.py) · [Tests](tests/test_replay.py)
+
+```sh
+python scripts/replay.py
+```
 
 ## Architecture
 

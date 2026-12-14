@@ -1,8 +1,9 @@
 """Check the published configuration and event contracts, without AWS."""
-from pathlib import Path
 import copy
 import json
 import unittest
+from pathlib import Path
+
 from jsonschema import Draft202012Validator, FormatChecker
 
 ROOT = Path(__file__).resolve().parents[1]

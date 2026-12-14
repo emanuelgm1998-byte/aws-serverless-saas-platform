@@ -2,7 +2,7 @@
 
 # AWS Serverless SaaS Platform
 
-**Build Without Servers. Scale With Demand.**
+**Define los límites entre clientes y prueba los reintentos antes de construir la aplicación SaaS.**
 
 Edición de arquitectura V3 · Plataforma objetivo 1.0.0 · Serie 04/07 · [English](README.md)
 
@@ -25,6 +25,16 @@ Para fundadores SaaS, responsables de ingeniería y consultores que definen el p
 **Resultado de una evaluación:** un escenario de tenant trazado desde identidad hasta datos y trabajos asíncronos, una lista de decisiones pendientes y criterios para contratar la implementación. Esta edición entrega el diseño; no contiene aplicación SaaS ni recursos Terraform desplegables.
 
 [Ficha comercial y evaluación](COMMERCIAL-BRIEF.es.md) · [Elegir otra solución](https://github.com/emanuelgm1998-byte/emanuelgm1998-byte/blob/main/SOLUTIONS.es.md)
+
+### ¿Qué ocurre si un trabajo llega dos veces?
+
+El ejemplo devuelve `eligible` en la primera entrega y `duplicate` al repetirla. Si el cliente no coincide, devuelve `owner_mismatch`. El ejercicio compara un evento sintético con los datos del trabajo en memoria. En producción aún se necesita procesamiento atómico y persistente.
+
+**Prueba local** · Python 3.10+ con [requirements-test.txt](requirements-test.txt) · [Código](scripts/replay.py) · [Pruebas](tests/test_replay.py)
+
+```sh
+python scripts/replay.py
+```
 
 ## Arquitectura
 

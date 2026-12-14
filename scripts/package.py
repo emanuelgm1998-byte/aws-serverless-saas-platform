@@ -1,8 +1,8 @@
 """Build a reproducible architecture archive with a per-file SHA-256 manifest."""
-from pathlib import Path
 import hashlib
 import json
 import zipfile
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 EXCLUDED = {'.git', 'dist', '.venv', '__pycache__', 'node_modules', '.terraform', 'work'}
